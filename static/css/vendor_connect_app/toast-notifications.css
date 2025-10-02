@@ -1,0 +1,81 @@
+ /* Toast Container */
+        #toast-container {
+            position: fixed !important;
+            z-index: 999999 !important;
+            pointer-events: auto !important;
+        }
+
+        /* Toast Positioning */
+        .toast-top-right {
+            top: 80px !important;
+            right: 20px !important;
+        }
+
+        /* Individual Toast */
+        .toast {
+            opacity: 1 !important;
+            background-color: #fff !important;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2) !important;
+            border-radius: 4px !important;
+            padding: 15px !important;
+            margin-bottom: 10px !important;
+            min-width: 300px !important;
+            max-width: 350px !important;
+        }
+
+        /* Hide toastr icon for all notifications (default and extended toastr) */
+        .toast-success:before,
+        .toast-error:before,
+        .toast-info:before,
+        .toast-warning:before {
+            display: none !important;
+        }
+        .toast-success .toast-icon,
+        .toast-error .toast-icon,
+        .toast-info .toast-icon,
+        .toast-warning .toast-icon {
+            display: none !important;
+        }
+
+        /* Toast Colors */
+        .toast-success {
+            background-color: #51c878 !important;
+            color: white !important;
+        }
+
+        .toast-error {
+            background-color: #e74c3c !important;
+            color: white !important;
+        }
+
+        .toast-info {
+            background-color: #3498db !important;
+            color: white !important;
+        }
+
+        .toast-warning {
+            background-color: #f1c40f !important;
+            color: white !important;
+        }
+
+        /* Toast Content */
+        .toast-message {
+            font-size: 14px !important;
+            line-height: 1.4 !important;
+            padding: 0 10px 0 30px !important;
+        }
+
+        .toast-close-button {
+            color: white !important;
+            opacity: 0.8 !important;
+            text-shadow: none !important;
+        }
+
+        .toast-close-button:hover {
+            opacity: 1 !important;
+        }
+
+        /* Progress Bar */
+        .toast-progress {
+            background-color: rgba(255,255,255,0.3) !important;
+        }

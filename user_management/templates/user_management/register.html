@@ -1,0 +1,155 @@
+{% load crispy_forms_tags %}
+{% load static %}
+<!DOCTYPE html>
+<html class="loading" lang="en" data-textdirection="ltr">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - Vendor Connect</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    
+    <!-- Fonts and CSS -->
+        <!-- Use official latest Line Awesome (v1.3+) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/line-awesome@1.3.0/dist/line-awesome/css/line-awesome.min.css">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans|Quicksand" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/vendors.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/Auth.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/core/colors/palette-callout.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendors/css/forms/icheck/icheck.css' %}">
+    <link rel="stylesheet" href="{% static 'vendors/css/forms/toggle/bootstrap-switch.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendors/css/forms/toggle/switchery.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/plugins/forms/switch.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/plugins/forms/checkboxes-radios.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/core/menu/menu-types/vertical-menu-modern.css' %}">
+    <link rel="stylesheet" href="{% static 'css/core/colors/palette-gradient.min.css' %}">
+
+    <style>
+        /* html, body {
+        height: 100%;
+        overflow-y: auto;
+    } */
+        .btn-info {
+            border-color: #E73846 !important;
+            background-color: #E73846 !important;
+            color: #FFF;
+        }
+
+        .btn-info:hover {
+            border-color: #467C9E!important;
+            background-color: #467C9E!important;
+            color: #FFF!important;
+        }
+    </style>
+</head>
+
+<body class="auth-wrapper">
+       <div class="auth-feature-box">
+        <div class="vendor-logo">
+      <img src="{% static 'images/vendorconnect-logo-transparent.png' %}" alt="Vendor Connect Logo">
+    </div>
+  <div class="feature-card">
+    <div class="icon-box">
+<i class="ft-check-square"></i>
+    </div>
+    <div class="text-box">
+    <h4>Efficient Vendor Management</h4>
+    <p>Streamline your vendor relationships and processes.</p>
+
+    </div>
+  </div>
+  <div class="feature-card">
+    <div class="icon-box">
+        <i class="las la-tags"></i>
+    </div>
+    <div class="text-box">
+    <h4>Transparent Pricing</h4>
+    <p>Ensure clarity and trust in your business dealings.</p>
+
+    </div>
+  </div>
+  <div class="feature-card">
+  <div class="icon-box">
+    <i class="ft-share-2"></i>
+  </div>
+  <div class="text-box">
+    <h4>Seamless Integration</h4>
+    <p>Easily integrate with existing systems and tools.</p>
+  </div>
+</div>
+</div>
+<div class="auth-card register-card">
+    <div class="auth-scroll-container">
+  <!-- <img src="{% static 'images/logo.png' %}" alt="Vendor Connect logo" /> -->
+  <h2 style="color: white; font-weight: 800; margin-bottom: 1.5rem;">Register for VendorConnect</h2>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form|crispy }}
+    <button type="submit" class="btn btn-info btn-lg btn-block">
+      <i class="ft-user-plus"></i> Register
+    </button>
+  </form>
+
+  <div class="card-footer mt-2">
+    <p>Already have an account? <a href="{% url 'login' %}">Login</a></p>
+  </div>
+</div>
+
+</div>
+
+    
+</body>
+
+<!-- <body class="vertical-layout vertical-menu-modern 1-column menu-expanded blank-page blank-page" data-open="click" data-menu="vertical-menu-modern" data-col="1-column">
+
+<div class="app-content content" style="min-height: 100vh;">
+    <div class="content-wrapper" style="padding: 1rem;">
+        <div class="content-body">
+            <section class="flexbox-container" style="padding: 2rem 1rem;">
+                <div class="col-12 d-flex align-items-center justify-content-center">
+                    <div class="col-lg-6 col-md-8 col-12 box-shadow-2 p-0">
+                        <div class="card border-grey border-lighten-3 m-0">
+                            <div class="card-header border-0 text-center">
+                                <div class="p-1">
+                                    <img src="{% static 'images/logo.png' %}" height="150" alt="Vendor Connect logo">
+                                </div>
+                                <h6 class="card-subtitle line-on-side text-muted text-center font-small-3 pt-2">
+                                    <span>Register for VendorConnect</span>
+                                </h6>
+                            </div>
+                            <div class="card-content" style="max-height: 50vh; overflow-y: auto;">
+                                <div class="card-body">
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        {{ form|crispy }}
+                                        <button type="submit" class="btn btn-info btn-lg btn-block">
+                                            <i class="ft-user-plus"></i> Register
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <p class="text-center">Already have an account?
+                                    <a href="{% url 'login' %}" class="card-link">Login</a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'vendors/js/vendors.min.js' %}"></script>
+<script src="{% static 'vendors/js/forms/icheck/icheck.min.js' %}"></script>
+<script src="{% static 'vendors/js/forms/toggle/bootstrap-switch.min.js' %}"></script>
+<script src="{% static 'vendors/js/forms/toggle/switchery.min.js' %}"></script>
+<script src="{% static 'js/core/app-menu.min.js' %}"></script>
+<script src="{% static 'js/core/app.min.js' %}"></script>
+<script src="{% static 'js/scripts/customizer.min.js' %}"></script>
+<script src="{% static 'js/scripts/forms/checkbox-radio.min.js' %}"></script>
+<script src="{% static 'js/scripts/forms/switch.min.js' %}"></script>
+
+</body> -->
+</html>

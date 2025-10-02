@@ -1,0 +1,92 @@
+{% extends 'vendor_connect_app/base.html' %}
+{% block content %}
+<!-- <div class="container mt-2"> -->
+    <div class="d-flex align-items-center mb-2">
+        <h4>All Products</h4>
+        <div class="ml-2">
+            <a href="?view=cards{% if request.GET.vendor %}&vendor={{ request.GET.vendor }}{% endif %}"><i class="ft-grid" style="font-size: 1.5rem; color: #467c9e;"></i></a>
+        </div>
+    </div>
+
+    <form method="get" class="form-inline mb-3">
+        <label class="mr-2">Vendor:</label>
+        <select name="vendor" class="form-control mr-2" onchange="this.form.submit()">
+            <option value="">All Vendors</option>
+            {% for v in vendors %}
+                <option value="{{ v.id }}" {% if v.id|stringformat:'s' == request.GET.vendor %}selected{% endif %}>{{ v.name }}</option>
+            {% endfor %}
+        </select>
+        <input type="hidden" name="view" value="table">
+        <input type="text" name="search" class="form-control mr-2" placeholder="Search products..." value="{{ search_term }}">
+    <button class="btn btn-outline-secondary btn-sm"><i class="ft-search"></i> Search </button>
+    </form>
+
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Vendor</th>
+                <th>Price</th>
+                <th>Last Updated</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+                {% with vendor_product=product.vendor_products.first %}
+                <tr>
+                    <td>{{ product.code }}</td>
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.description|truncatewords:8 }}</td>
+                    <td>{% if vendor_product %}{{ vendor_product.vendor.name }}{% else %}<span class="text-muted">No Vendor</span>{% endif %}</td>
+                    <td>{% if vendor_product %}{{ vendor_product.price|floatformat:0 }} TZS{% else %}<span class="text-muted">N/A</span>{% endif %}</td>
+                    <td>{% if vendor_product %}{{ vendor_product.updated_at|date:"Y-m-d" }}{% else %}<span class="text-muted">N/A</span>{% endif %}</td>
+                    <td>
+                        <button 
+                        class="btn btn-sm btn-outline-primary add-to-cart-btn"
+                        data-product-id="{{ product.id }}"
+                        data-vendor-product-id="{{ vendor_product.id }}">
+                        <span class="cart-icon-wrapper" >
+        <span class="spinner-border spinner-border-sm text-primary cart-spinner" style="display: none;" role="status"></span>
+        <i class="ft-shopping-cart cart-icon"></i>
+    </span>
+                    </button>
+                    </td>
+                </tr>
+                {% endwith %}
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if products.has_other_pages %}
+    <div class="pagination justify-content-center mt-3">
+        <nav aria-label="Product pagination">
+            <ul class="pagination">
+                {% if products.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ products.previous_page_number }}{% if request.GET.vendor %}&vendor={{ request.GET.vendor }}{% endif %}&view={{ view_type }}">Previous</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                {% endif %}
+
+                <li class="page-item disabled">
+                    <span class="page-link">Page {{ products.number }} of {{ products.paginator.num_pages }}</span>
+                </li>
+
+                {% if products.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ products.next_page_number }}{% if request.GET.vendor %}&vendor={{ request.GET.vendor }}{% endif %}&view={{ view_type }}">Next</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Next</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+{% endif %}
+
+<!-- </div> -->
+{% endblock %}

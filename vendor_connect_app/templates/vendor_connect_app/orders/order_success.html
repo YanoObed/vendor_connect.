@@ -1,0 +1,9 @@
+{% extends 'vendor_connect_app/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="alert alert-success">
+        Your order has been submitted successfully!
+    </div>
+    <a href="{% url 'product-list' %}" class="btn btn-primary">Continue Shopping</a>
+</div>
+{% endblock %}

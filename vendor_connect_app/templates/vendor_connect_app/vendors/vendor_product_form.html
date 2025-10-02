@@ -1,0 +1,98 @@
+{% extends 'vendor_connect_app/base.html' %}
+{% load static %}
+{% block content %}
+
+<h4 class="mb-4">{{ action }} Product</h4>
+
+{% if vp_form.errors %}
+  <div class="alert alert-danger">
+    {{ vp_form.errors }}
+  </div>
+{% endif %}
+{% if promo_form.errors %}
+  <div class="alert alert-danger">
+    {{ promo_form.errors }}
+  </div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="product-update-card w-100" style="max-width: 100%;">
+  {% csrf_token %}
+  <div class="product-update-top">
+    <div class="product-image-preview" id="product-image-preview" style="cursor:pointer;">
+      {% if vp_form.instance.product.image %}
+        <img src="{{ vp_form.instance.product.image }}" alt="Product Image" id="product-image" />
+      {% else %}
+        <img src="{% static 'images/default-product.png' %}" alt="Product Image" id="product-image" />
+      {% endif %}
+      <div class="upload-image" style="display:none;">
+        <label for="{{ vp_form.product_image.id_for_label }}">Upload New Image</label>
+        {{ vp_form.product_image }}
+      </div>
+    </div>
+    <div class="product-fields-grid">
+      <div style="grid-column: 1 / 2;">
+        <label for="{{ vp_form.product_name.id_for_label }}">Product Name</label>
+        {{ vp_form.product_name }}
+      </div>
+      <div style="grid-column: 2 / 3;">
+        <label for="{{ vp_form.quantity.id_for_label }}">Stock Amount</label>
+        {{ vp_form.quantity }}
+      </div>
+      <div class="product-description" style="grid-column: 1 / 2;">
+        <label for="{{ vp_form.product_description.id_for_label }}">Product Description</label>
+        {{ vp_form.product_description }}
+      </div>
+      <div style="grid-column: 2 / 3;">
+        <label for="{{ vp_form.price.id_for_label }}">Price</label>
+        {{ vp_form.price }}
+        <div class="stocked-out-row" style="justify-content: flex-end; margin-top: 12px;">
+          <label style="margin-right: 10px;">Stocked out</label>
+          <div class="custom-control custom-switch">
+            <input type="checkbox" class="custom-control-input" id="id_stock_out" name="stock_out" {% if vp_form.instance.quantity == 0 %}checked{% endif %}>
+            <label class="custom-control-label" for="id_stock_out"></label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="my-4">
+
+  <div class="promotion-section" style="width: 100%;">
+    <div class="d-flex align-items-center mb-3">
+      <button type="button" class="btn btn-success d-flex align-items-center" style="pointer-events: none;">
+        <i class="la la-bullhorn mr-2" style="font-size: 1.2rem;"></i> PROMOTE
+      </button>
+    </div>
+    <div class="row">
+      <div class="col-md-6">
+        <label for="{{ promo_form.promotion_title.id_for_label }}">Promotion Title</label>
+        {{ promo_form.promotion_title }}
+      </div>
+      <div class="col-md-6 promotion-description">
+        <label for="{{ promo_form.promotion_description.id_for_label }}">Promotion Description</label>
+        {{ promo_form.promotion_description }}
+      </div>
+    </div>
+  </div>
+
+  <div class="text-right">
+    {% for hidden in vp_form.hidden_fields %}{{ hidden }}{% endfor %}
+    <button type="submit" class="btn btn-primary px-4">Submit</button>
+    <a href="{% url 'vendor-product-list' %}" class="btn btn-outline-secondary ml-2">Back</a>
+  </div>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var imagePreview = document.getElementById('product-image-preview');
+  var fileInput = document.getElementById('{{ vp_form.product_image.id_for_label }}');
+  if (imagePreview && fileInput) {
+    imagePreview.addEventListener('click', function() {
+      fileInput.click();
+    });
+  }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,27 @@
+# Environment variables
+.env
+.python-version
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Logs
+*.log
+
+# Database files (Django/Flask)
+db.sqlite3
+db.sqlite3-journal
+
+# IDE/project settings
+.idea/
+.vscode/
+*.swp

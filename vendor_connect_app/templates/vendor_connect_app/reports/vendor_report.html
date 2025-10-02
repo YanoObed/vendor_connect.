@@ -1,0 +1,339 @@
+{% extends 'vendor_connect_app/base.html' %}
+{% block content %}
+<h4>Performance</h4>
+<div class="card mb-4">
+    <div class="card-header pb-0">
+        <ul class="nav nav-tabs card-header-tabs" id="kpiTabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" id="charts-tab" data-toggle="tab" href="#charts" role="tab">Charts</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="kpis-tab" data-toggle="tab" href="#kpis" role="tab">KPIs</a>
+            </li>
+        </ul>
+    </div>
+    <div class="card-body tab-content">
+        <!-- Charts Tab (placeholder) -->
+        <div class="tab-pane fade show active" id="charts" role="tabpanel">
+           <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h4 class="card-title text-center"> Value over time </h4>
+                        <!-- <canvas id="vendor-product-trend-chart" style="max-height:280px;"></canvas> -->
+                        <canvas id="vendor-product-trend-chart" style="max-height:280px;"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h4 class="card-title text-center">Order Fulfillment Rate</h4>
+                    <!-- <canvas id="product-bar-chart" style="max-height:280px;"></canvas> -->
+                    <canvas id="product-bar-chart" style="max-height:280px;"></canvas>
+                </div>
+            </div>
+        </div>
+           </div> 
+        </div>
+        <!-- KPIs Tab -->
+        <div class="tab-pane fade" id="kpis" role="tabpanel">
+            <div class="report-card-content table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Received</th>
+                            <th>Fulfilled</th>
+                            <th>Fulfillment Rate</th>
+                            <th>Avg Lead Time (days)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in kpi_page %}
+                        <tr>
+                            <td>{{ row.client }}</td>
+                            <td>{{ row.received }}</td>
+                            <td>{{ row.fulfilled }}</td>
+                            <td>
+                                <span class="kpi-rate-badge {% if row.fulfillment_rate >= 90 %}kpi-rate-high{% elif row.fulfillment_rate >= 70 %}kpi-rate-mid{% else %}kpi-rate-low{% endif %}">
+                                    {{ row.fulfillment_rate }}%
+                                </span>
+                            </td>
+                            <td>
+                                {% if row.avg_lead_time is not None %}
+                                    {{ row.avg_lead_time }}
+                                {% else %}
+                                    <span class="text-muted">N/A</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted">No data found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if kpi_page.has_other_pages %}
+                <div class="pagination justify-content-center mt-3">
+                    <nav aria-label="KPI pagination">
+                        <ul class="pagination">
+                            {% if kpi_page.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?kpi_page={{ kpi_page.previous_page_number }}{% if orders_page %}&orders_page={{ orders_page.number }}{% endif %}{% if agg_orders_page %}&agg_orders_page={{ agg_orders_page.number }}{% endif %}">Previous</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                            {% endif %}
+                            <li class="page-item disabled">
+                                <span class="page-link">Page {{ kpi_page.number }} of {{ kpi_page.paginator.num_pages }}</span>
+                            </li>
+                            {% if kpi_page.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?kpi_page={{ kpi_page.next_page_number }}{% if orders_page %}&orders_page={{ orders_page.number }}{% endif %}{% if agg_orders_page %}&agg_orders_page={{ agg_orders_page.number }}{% endif %}">Next</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">Next</span></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4>Order Data</h4>
+<div class="card">
+    <div class="card-header pb-0">
+        <ul class="nav nav-tabs card-header-tabs" id="ordersTabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" id="orders-tab" data-toggle="tab" href="#orders" role="tab">Orders</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="agg-orders-tab" data-toggle="tab" href="#agg-orders" role="tab">Agg. Orders</a>
+            </li>
+        </ul>
+    </div>
+    <div class="card-body tab-content">
+        <!-- Orders Tab -->
+        <div class="tab-pane fade show active" id="orders" role="tabpanel">
+            <div class="report-card-content table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Order No</th>
+                            <th>Client</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Price</th>
+                            <th>Value</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in orders_page %}
+                        <tr>
+                            <td>{{ row.order_number }}</td>
+                            <td>{{ row.client }}</td>
+                            <td>{{ row.product }}</td>
+                            <td>{{ row.quantity }}</td>
+                            <td>{{ row.price|floatformat:0 }}</td>
+                            <td>{{ row.value|floatformat:0 }}</td>
+                            <td>{{ row.date|date:"Y-m-d" }}</td>
+                            <td>
+  <select class="form-control status-dropdown" data-order-id="{{ row.order_number }}">
+    {% for val, label in ORDER_STATUS_CHOICES %}
+      <option value="{{ val }}" {% if row.status == val %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="8" class="text-center text-muted">No orders found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if orders_page.has_other_pages %}
+                <div class="pagination justify-content-center mt-3">
+                    <nav aria-label="Orders pagination">
+                        <ul class="pagination">
+                            {% if orders_page.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?orders_page={{ orders_page.previous_page_number }}{% if kpi_page %}&kpi_page={{ kpi_page.number }}{% endif %}{% if agg_orders_page %}&agg_orders_page={{ agg_orders_page.number }}{% endif %}">Previous</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                            {% endif %}
+                            <li class="page-item disabled">
+                                <span class="page-link">Page {{ orders_page.number }} of {{ orders_page.paginator.num_pages }}</span>
+                            </li>
+                            {% if orders_page.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?orders_page={{ orders_page.next_page_number }}{% if kpi_page %}&kpi_page={{ kpi_page.number }}{% endif %}{% if agg_orders_page %}&agg_orders_page={{ agg_orders_page.number }}{% endif %}">Next</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">Next</span></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <!-- Agg Orders Tab -->
+        <div class="tab-pane fade" id="agg-orders" role="tabpanel">
+            <div class="report-card-content table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Total Orders</th>
+                            <th>Total Products</th>
+                            <th>Total Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in agg_orders_page %}
+                        <tr>
+                            <td>{{ row.client }}</td>
+                            <td>{{ row.total_orders }}</td>
+                            <td>{{ row.total_products }}</td>
+                            <td>{{ row.total_value|floatformat:0 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted">No data found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if agg_orders_page.has_other_pages %}
+                <div class="pagination justify-content-center mt-3">
+                    <nav aria-label="Agg Orders pagination">
+                        <ul class="pagination">
+                            {% if agg_orders_page.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?agg_orders_page={{ agg_orders_page.previous_page_number }}{% if kpi_page %}&kpi_page={{ kpi_page.number }}{% endif %}{% if orders_page %}&orders_page={{ orders_page.number }}{% endif %}">Previous</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                            {% endif %}
+                            <li class="page-item disabled">
+                                <span class="page-link">Page {{ agg_orders_page.number }} of {{ agg_orders_page.paginator.num_pages }}</span>
+                            </li>
+                            {% if agg_orders_page.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?agg_orders_page={{ agg_orders_page.next_page_number }}{% if kpi_page %}&kpi_page={{ kpi_page.number }}{% endif %}{% if orders_page %}&orders_page={{ orders_page.number }}{% endif %}">Next</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">Next</span></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Status update dropdown
+$(document).ready(function() {
+    $('.status-dropdown').on('change', function() {
+        const orderId = $(this).data("order-id");
+        const newStatus = $(this).val();
+        
+        $.ajax({
+            url: `/orders/${orderId}/update-status/`,
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            },
+            data: JSON.stringify({ status: newStatus }),
+            success: function(response) {
+                if (response.success) {
+                    if (response.message) {
+                        toastr.success(response.message);
+                    } else {
+                        toastr.success("Order status updated successfully");
+                    }
+                } else {
+                    toastr.error(response.error || "Error updating order status");
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('AJAX error:', { xhr, status, error });
+                toastr.error("Error updating order status: " + error);
+            }
+        });
+    });
+});
+
+document.addEventListener("DOMContentLoaded", async function () {
+    try {
+        const response = await fetch("{% url 'vendor_chart_data' %}");
+        const data = await response.json();
+
+        // Line Chart: Value over Time
+        new Chart(document.getElementById('vendor-product-trend-chart'), {
+            type: 'line',
+            data: {
+                labels: data.line.labels,
+                datasets: [{
+                    label: 'Value over Time (TZS)',
+                    data: data.line.values,
+                    borderColor: 'rgba(75,192,192,1)',
+                    backgroundColor: 'rgba(75,192,192,0.2)',
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function (value) {
+                                return value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Pie Chart: Fulfillment Rate
+        new Chart(document.getElementById('product-bar-chart'), {
+            type: 'pie',
+            data: {
+                labels: data.pie.labels,
+                datasets: [{
+                    data: data.pie.values,
+                    backgroundColor: ['#50ffb1', '#e73846']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+    } catch (e) {
+        console.error("Chart loading error", e);
+        toastr.error("Error loading charts: " + e.message);
+    }
+});
+</script>
+{% endblock %}

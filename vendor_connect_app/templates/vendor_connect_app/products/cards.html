@@ -1,0 +1,233 @@
+{% extends 'vendor_connect_app/base.html' %}
+{% load static %}
+
+{% block content %}
+
+
+{% if not carousel %}
+    <!-- New Products Carousel -->
+    <div class="carousel-section">
+        <div class="carousel-title">
+            <h5>New Products</h5>
+            <a href="?carousel=new{% if request.GET.vendor %}&vendor={{ request.GET.vendor }}{% endif %}" class="small">View all</a>
+        </div>
+        <div class="carousel-scroll">
+            {% for product in new_products %}
+                {% with vendor_product=product.vendor_products.first %}
+                <div class="product-card product-card-carousel h-100">
+                    <img class="card-img-top" 
+                        src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'images/default-product.png' %}{% endif %}" 
+                        alt="{{ product.name }}">
+                    <div class="product-card-body d-flex flex-column">
+                        <div class="top-content">
+                            <h6 class="card-title mb-1" style="font-size: 0.8rem;">{{ product.name }}</h6>
+                            <!-- <p class="mb-1 small">{{ product.description|truncatewords:12 }}</p> -->
+                            <p class="mb-1" style="font-size: 0.8rem;">
+                                <strong>
+                                    {% if vendor_product %}
+                                        {{ vendor_product.vendor.name }} - <span class="text-muted small">Added: {{ product.created_at|date:"M d, Y" }}</span>
+                                    {% else %}
+                                        No Vendor
+                                    {% endif %}
+                                </strong>
+                            </p>
+                            <!-- {% if vendor_product %}
+                                <span class="text-muted small">Added: {{ product.created_at|date:"M d, Y" }}</span>
+                            {% endif %} -->
+                        </div>
+                        <div class="bottom-content mt-2">
+                            {% if vendor_product %}
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <strong class="text-primary">{{ vendor_product.price|floatformat:0 }} TZS</strong>
+                                    <button class="btn btn-sm btn-outline-primary add-to-cart-btn position-relative"
+                                            data-product-id="{{ product.id }}"
+                                            data-vendor-product-id="{{ vendor_product.id }}">
+                                        <span class="cart-icon-wrapper">
+                                            <span class="spinner-border spinner-border-sm text-primary cart-spinner" style="display: none;" role="status"></span>
+                                            <i class="ft-shopping-cart cart-icon"></i>
+                                        </span>
+                                    </button>
+                                </div>
+                            {% else %}
+                                <span class="text-muted small">No vendor data</span><br>
+                                <strong class="text-muted">N/A</strong>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endwith %}
+            {% empty %}
+                <div>No new products found.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Scarce Products Carousel -->
+    <div class="carousel-section">
+        <div class="carousel-title">
+            <h5>Scarce Products</h5>
+            <a href="?carousel=scarce{% if request.GET.vendor %}&vendor={{ request.GET.vendor }}{% endif %}" class="small">View all</a>
+        </div>
+        <div class="carousel-scroll">
+            {% for product in scarce_products %}
+                {% with vendor_product=product.vendor_products.first %}
+                <div class="product-card product-card-carousel h-100">
+                    <img class="card-img-top" 
+                        src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'images/default-product.png' %}{% endif %}" 
+                        alt="{{ product.name }}">
+                    <div class="product-card-body d-flex flex-column">
+                        <div class="top-content">
+                            <h6 class="card-title mb-1" style="font-size: 0.8rem;">{{ product.name }}</h6>
+                            <p class="mb-1" style="font-size: 0.8rem;">
+                                <strong>
+                                    {% if vendor_product %}
+                                        {{ vendor_product.vendor.name }}
+                                    {% else %}
+                                        No Vendor
+                                    {% endif %}
+                                    <!-- {% if product.vendor_count is not None %}
+                                        <span class="text-muted small"> - {{ product.vendor_count }} vendor{{ product.vendor_count|pluralize }}</span>
+                                    {% endif %}
+                                    {% if product.total_quantity is not None %}
+                                        <span class="text-muted small"> | Qty: {{ product.total_quantity|default:"0" }}</span>
+                                    {% endif %} -->
+                                </strong>
+                            </p>
+                        </div>
+                        <div class="bottom-content mt-2">
+                            {% if vendor_product %}
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <strong class="text-primary">{{ vendor_product.price|floatformat:0 }} TZS</strong>
+                                    <button class="btn btn-sm btn-outline-primary add-to-cart-btn position-relative"
+                                            data-product-id="{{ product.id }}"
+                                            data-vendor-product-id="{{ vendor_product.id }}">
+                                        <span class="cart-icon-wrapper">
+                                            <span class="spinner-border spinner-border-sm text-primary cart-spinner" style="display: none;" role="status"></span>
+                                            <i class="ft-shopping-cart cart-icon"></i>
+                                        </span>
+                                    </button>
+                                </div>
+                            {% else %}
+                                <span class="text-muted small">No vendor data</span><br>
+                                <strong class="text-muted">N/A</strong>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endwith %}
+            {% empty %}
+                <div>No scarce products found.</div>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+
+<!-- Main Product Grid -->
+<div class="d-flex align-items-center mb-2">
+    <h4>All Products</h4>
+    <div class="ml-2">
+        <a href="?view=table{% if carousel %}&carousel={{ carousel }}{% endif %}{% if request.GET.vendor %}&vendor={{ request.GET.vendor }}{% endif %}">
+            <i class="ft-list" style="font-size: 1.5rem; color: #467c9e;"></i>
+        </a>
+    </div>
+</div>
+
+<form method="get" class="form-inline mb-3">
+    <label class="mr-2">Vendor:</label>
+    <select name="vendor" class="form-control mr-2" onchange="this.form.submit()">
+        <option value="">All Vendors</option>
+        {% for v in vendors %}
+            <option value="{{ v.id }}" {% if v.id|stringformat:'s' == request.GET.vendor %}selected{% endif %}>{{ v.name }}</option>
+        {% endfor %}
+    </select>
+    {% if carousel %}
+    <input type="hidden" name="carousel" value="{{ carousel }}">
+    {% endif %}
+    <input type="text" name="search" class="form-control mr-2" placeholder="Search products..." value="{{ search_term }}">
+    <button class="btn btn-outline-secondary btn-sm"><i class="ft-search"></i> Search </button>
+</form>
+
+<div class="row">
+    {% for product in products %}
+        {% with vendor_product=product.vendor_products.first %}
+        <div class="col-md-3 col-sm-6 mb-4">
+            <div class="product-card h-100">
+                <img class="card-img-top" 
+                    src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'images/default-product.png' %}{% endif %}" 
+                    alt="{{ product.name }}">
+                <div class="product-card-body d-flex flex-column">
+                    <div class="top-content">
+                        <h6 class="card-title mb-1">{{ product.name }}</h6>
+                        <p class="mb-1 small">{{ product.description|truncatewords:12 }}</p>
+                        <p class="mb-1">
+                            <strong>
+                                {% if vendor_product %}
+                                    {{ vendor_product.vendor.name }}
+                                {% else %}
+                                    No Vendor
+                                {% endif %}
+                            </strong>
+                        </p>
+                        {% if vendor_product %}
+                            <span class="text-muted small">Added: {{ product.created_at|date:"M d, Y" }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="bottom-content mt-2">
+                        {% if vendor_product %}
+                            <div class="d-flex align-items-center justify-content-between">
+                                <strong class="text-primary">{{ vendor_product.price|floatformat:0 }} TZS</strong>
+                                <button class="btn btn-sm btn-outline-primary add-to-cart-btn position-relative"
+                                        data-product-id="{{ product.id }}"
+                                        data-vendor-product-id="{{ vendor_product.id }}">
+                                    <span class="cart-icon-wrapper">
+                                        <span class="spinner-border spinner-border-sm text-primary cart-spinner" style="display: none;" role="status"></span>
+                                        <i class="ft-shopping-cart cart-icon"></i>
+                                    </span>
+                                </button>
+                            </div>
+                        {% else %}
+                            <span class="text-muted small">No vendor data</span><br>
+                            <strong class="text-muted">N/A</strong>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endwith %}
+    {% endfor %}
+</div>
+
+{% if products.has_other_pages %}
+    <div class="pagination justify-content-center mt-3">
+        <nav aria-label="Product pagination">
+            <ul class="pagination">
+                {% if products.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ products.previous_page_number }}{% if request.GET.vendor %}&vendor={{ request.GET.vendor }}{% endif %}{% if carousel %}&carousel={{ carousel }}{% endif %}&view={{ view_type }}">Previous</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                {% endif %}
+
+                <li class="page-item disabled">
+                    <span class="page-link">Page {{ products.number }} of {{ products.paginator.num_pages }}</span>
+                </li>
+
+                {% if products.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ products.next_page_number }}{% if request.GET.vendor %}&vendor={{ request.GET.vendor }}{% endif %}{% if carousel %}&carousel={{ carousel }}{% endif %}&view={{ view_type }}">Next</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Next</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+{% endif %}
+
+<script>
+    // Optional: Add left/right scroll buttons for carousels if you want
+    // Or use a library like Swiper.js for more advanced carousels
+</script>
+{% endblock %}
+

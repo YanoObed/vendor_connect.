@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FAQs - Vendor Connect</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Font + Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --dark-bg: #2C303B;
+      --dark-alt: #23262F;
+      --accent: #50FFB1;
+      --red: #E73846;
+      --blue: #467C9E;
+      --text-light: #f0f0f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito Sans', sans-serif;
+      background: var(--dark-bg);
+      color: var(--text-light);
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background-color: var(--dark-alt);
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 2rem;
+      color: var(--accent);
+    }
+
+    .faq-item {
+      margin-bottom: 1.5rem;
+      background: #1e1f25;
+      border-left: 4px solid var(--accent);
+      padding: 1.2rem 1.5rem;
+      border-radius: 6px;
+    }
+
+    .faq-question {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    .faq-answer {
+      font-size: 0.95rem;
+      white-space: pre-line;
+      color: #d5d5d5;
+    }
+
+    .back-link {
+      text-align: center;
+      margin-top: 2rem;
+      display: block;
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1><i class="fas fa-question-circle"></i> Frequently Asked Questions</h1>
+
+    {% for question, answer in faqs %}
+    <div class="faq-item">
+      <div class="faq-question">{{ question }}</div>
+      <div class="faq-answer">{{ answer|linebreaks }}</div>
+    </div>
+    {% endfor %}
+
+    <a class="back-link" href="/"><i class="fas fa-arrow-left"></i> Back to Home</a>
+  </div>
+</body>
+</html>

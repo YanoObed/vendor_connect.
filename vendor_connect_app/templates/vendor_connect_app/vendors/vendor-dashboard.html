@@ -1,0 +1,329 @@
+{% extends "vendor_connect_app/base.html" %}
+{% load static %}
+
+<style>
+body, .container-fluid {
+    background: #111 !important;
+    color: #fff !important;
+}
+.card, .card-header, .card-body {
+    background: #181818 !important;
+    color: #fff !important;
+    border: none !important;
+}
+
+/* Hover and selected row styles */
+.table-hover tbody tr:hover {
+    background-color: #007BFF !important;
+    color: #fff !important;
+    cursor: pointer;
+}
+/* Highlight selected row in blue */
+.table-hover tbody tr.selected{
+  background-color:#0056b3!important;
+  color:#fff!important;
+  cursor:pointer;
+}
+/* Blur only the clicked row briefly */
+.row-blur{
+  filter:blur(4px);
+  transition:filter .3s ease;
+}
+
+</style>
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- Dynamic Product Title Row -->
+    <div class="row mt-2 mb-3">
+        <div class="col">
+            <h2 style="color: black; margin: 0;">
+                Product Summary – <span id="selectedProductName">All Products</span>
+            </h2>
+        </div>
+    </div>
+
+    <!-- Search & Filter Row -->
+    <form method="get" class="form-row align-items-end mb-4" onsubmit="return false;">
+        <div class="col-12 col-md-3">
+            <label for="vendor_search">Search Vendor</label>
+            <input type="text" id="vendor_search" name="vendor_search" placeholder="Vendor name" value="{{ vendor_search }}" class="form-control">
+        </div>
+        <div class="col-12 col-md-3">
+            <label for="product_search">Search Product</label>
+            <input type="text" id="product_search" name="product_search" placeholder="Product name" value="{{ product_search }}" class="form-control">
+        </div>
+        <div class="col-12 col-md-2">
+            <button type="submit" class="btn btn-primary btn-block" onclick="updateDashboard()">Apply</button>
+        </div>
+    </form>
+
+
+    <!-- Charts & Card Row -->
+<div class="row">
+    <div class="col-12 col-md-5 mb-4">
+        <div class="card">
+            <div class="card-header" style="background-color: white; color: black; border-bottom: 1px solid #ddd;">
+                <strong>Stock Quantity Over Time</strong>
+            </div>
+            <div class="card-body">
+                <canvas id="lineChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-2 mb-4">
+        <div class="card text-center">
+            <div class="card-header" style="background-color: white; color: black; border-bottom: 1px solid #ddd;">
+                <strong>Current Stock</strong>
+            </div>
+            <div class="card-body">
+                <h2 class="display-4" style="font-size: 24px;" id="currentStock">{{ current_stock }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-5 mb-4">
+        <div class="card">
+            <div class="card-header" style="background-color: white; color: black; border-bottom: 1px solid #ddd;">
+                <strong>Top Vendor Stock</strong>
+            </div>
+            <div class="card-body">
+                <canvas id="vendorBarChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+    <!-- Table -->
+    <div class="card">
+        <div class="card-header"><strong>Vendor Product Records</strong></div>
+        <div class="card-body">
+            <div class="table-responsive">  
+                <table class="table table-striped table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th>Stock Date</th>
+                            <th>Vendor</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashboardTableBody">
+                        {% for row in table_rows %}
+                            <tr>
+                                <td>{{ row.stock_date }}</td>
+                                <td>{{ row.vendor_name }}</td>
+                                <td>{{ row.product_name }}</td>
+                                <td>{{ row.quantity }}</td>
+                                <td>{{ row.status }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center">No data available.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <nav>
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&vendor_search={{ vendor_search }}&product_search={{ product_search }}&product_name={{ selected_product_name }}">Previous</a>
+                        </li>
+                    {% endif %}
+                    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}&vendor_search={{ vendor_search }}&product_search={{ product_search }}&product_name={{ selected_product_name }}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let lineChart, barChart;
+
+function renderCharts(lineLabels, lineValues, vendorLabels, vendorValues) {
+    if (lineChart) lineChart.destroy();
+    if (barChart) barChart.destroy();
+
+    const colors = [
+        "rgba(255, 99, 132, 0.6)",
+        "rgba(54, 162, 235, 0.6)",
+        "rgba(255, 206, 86, 0.6)",
+        "rgba(75, 192, 192, 0.6)",
+        "rgba(153, 102, 255, 0.6)",
+        "rgba(255, 159, 64, 0.6)",
+        "rgba(201, 203, 207, 0.6)"
+    ];
+
+    const lineCtx = document.getElementById("lineChart").getContext("2d");
+    lineChart = new Chart(lineCtx, {
+        type: "line",
+        data: {
+            labels: lineLabels.slice(0, 6),
+            datasets: [{
+                label: "Quantity",
+                data: lineValues.slice(0, 6),
+                backgroundColor: "rgba(22, 139, 211, 0.8)",
+                borderColor: "rgba(22, 139, 211, 0.8)",
+                pointBackgroundColor: colors,
+                borderWidth: 3,
+                tension: 0,  // disables curve smoothing
+                fill: true,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: true } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    const barCtx = document.getElementById("vendorBarChart").getContext("2d");
+
+    // Custom color palette for vendors
+    // Custom color palette for vendors
+    const vendorColors = [
+        "rgba(21, 21, 225, 0.8)",   // Blue
+        "rgba(0, 0, 0, 0.8)",       // Black
+        "rgba(40, 167, 69, 0.8)",   // Green
+        "rgba(255, 193, 7, 0.8)",   // Yellow
+        "rgba(220, 53, 69, 0.8)",   // Red
+        "rgba(23, 162, 184, 0.8)",  // Teal
+        "rgba(108, 117, 125, 0.8)"  // Gray
+    ];
+
+    // Assign colors based on the number of vendors
+    const barColors = vendorValues.slice(0, 7).map((_, i) => vendorColors[i % vendorColors.length]);
+
+    barChart = new Chart(barCtx, {
+        type: "bar",
+        data: {
+            labels: vendorLabels.slice(0, 7),
+            datasets: [{
+                label: "Stock Quantity",
+                data: vendorValues.slice(0, 7),
+                backgroundColor: "rgba(22, 139, 211, 0.8)",  // Bootstrap primary blue
+                borderColor: "rgba(22, 139, 211, 0.8)",        // Solid blue border
+                borderWidth: 1
+}]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            indexAxis: 'y',
+            scales: { x: { beginAtZero: true } }
+        }
+    });
+}
+
+renderCharts(
+    {{ line_chart_labels|safe }},
+    {{ line_chart_values|safe }},
+    {{ vendor_chart_labels|safe }},
+    {{ vendor_chart_values|safe }}
+);
+
+function updateDashboard() {
+    const vendorSearch = document.getElementById('vendor_search').value;
+    const productSearch = document.getElementById('product_search').value;
+    const params = new URLSearchParams({
+        vendor_search: vendorSearch,
+        product_search: productSearch
+    });
+
+    fetch(window.location.pathname + "?" + params.toString(), {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(res => res.json())
+    .then(data => {
+        updateTable(data.table_rows);
+        document.getElementById("currentStock").textContent = data.current_stock;
+        renderCharts(
+            data.line_chart_labels,
+            data.line_chart_values,
+            data.vendor_chart_labels,
+            data.vendor_chart_values
+        );
+    });
+}
+
+function updateTable(rows) {
+    const tbody = document.getElementById("dashboardTableBody");
+    tbody.innerHTML = "";
+    if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center">No data available.</td></tr>`;
+    } else {
+        rows.forEach(row => {
+            tbody.innerHTML += `<tr>
+                <td>${row.stock_date}</td>
+                <td>${row.vendor_name}</td>
+                <td>${row.product_name}</td>
+                <td>${row.quantity}</td>
+                <td>${row.status}</td>
+            </tr>`;
+        });
+    }
+}
+
+
+// Single delegated click handler
+document.addEventListener('DOMContentLoaded', function () {
+  const tableBody = document.getElementById('dashboardTableBody');
+  if (!tableBody) return;
+
+  tableBody.addEventListener('click', function (e) {
+    const row = e.target.closest('tr');
+    if (!row || row.querySelector('td[colspan]')) return; // ignore "No data" row
+
+    // Clear previous selection and select the clicked row
+    tableBody.querySelectorAll('tr').forEach(r => r.classList.remove('selected'));
+    row.classList.add('selected', 'row-blur');
+    setTimeout(() => row.classList.remove('row-blur'), 400);
+
+    // Update current stock + title
+    const quantity = row.cells[3]?.textContent.trim() || '';
+    const vendor   = row.cells[1]?.textContent.trim() || '';
+    const product  = row.cells[2]?.textContent.trim() || '';
+    const stockEl  = document.getElementById('currentStock');
+    const titleEl  = document.getElementById('selectedProductName');
+    if (stockEl) stockEl.textContent = quantity;
+    if (titleEl) titleEl.textContent = product;
+
+    // Fetch filtered data
+    const params = new URLSearchParams({ vendor_search: vendor, product_search: product });
+    fetch(window.location.pathname + '?' + params.toString(), {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(res => res.json())
+    .then(data => {
+      updateTable(data.table_rows);
+      renderCharts(
+        data.line_chart_labels,
+        data.line_chart_values,
+        data.vendor_chart_labels,
+        data.vendor_chart_values
+      );
+      // No need to reattach handlers; we used delegation
+    })
+    .catch(console.error);
+  });
+});
+</script>
+{% endblock %}

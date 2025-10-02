@@ -1,0 +1,70 @@
+{% extends 'vendor_connect_app/base.html' %}
+{% load static %}
+
+{% block page_level_css %}
+<link rel="stylesheet" href="{% static 'css/vendor_connect_app/cards.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center p-3">
+        <h5 >My Cart</h5>
+
+        <div>
+                            <span class="text-muted">Subtotal ({{ cart_items|length }} items):</span>
+                            <span class="font-weight-bold" style="font-size: 1.1em;">{{ total|floatformat:0 }}/-</span>
+                        </div>
+    </div>
+    <div class="card">
+        <div class="card-body p-0">
+            <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+            {% if cart_items %}
+                {% for item in cart_items %}
+                <div class="cart-item-card" data-vendor-product-id="{{ item.vendor_product.id }}">
+                    {% if item.vendor_product.product.image %}
+                        <img src="{{ item.vendor_product.product.image.url }}" class="cart-item-image" alt="{{ item.vendor_product.product.name }}">
+                    {% else %}
+                        <img src="{% static 'images/default-product.png' %}" class="cart-item-image" alt="{{ item.vendor_product.product.name }}">
+                    {% endif %}
+                    <div class="cart-item-details">
+                        <div class="cart-item-title">
+                            {{ item.vendor_product.product.name }}
+                            <span class="badge badge-success ml-2" style="font-size: 0.9em;">In stock</span>
+                        </div>
+                        <div class="cart-item-vendor">{{ item.vendor_product.vendor.name }}</div>
+                        <div class="cart-item-compare">Compare with similar items</div>
+                    </div>
+                    <div class="cart-item-right">
+                        <div class="cart-item-price">
+                            {{ item.vendor_product.price|floatformat:0 }} /-
+                        </div>
+                        <div class="cart-item-qty-group">
+                            <input type="number" min="1" class="form-control cart-quantity-input" style="width: 70px;" data-vendor-product-id="{{ item.vendor_product.id }}" value="{{ item.quantity }}">
+                            <button type="button" class="cart-item-trash remove-cart-item" data-vendor-product-id="{{ item.vendor_product.id }}" data-url="{% url 'remove_cart_item' %}">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                <div class="d-flex align-items-center p-3">
+                    <!-- <div>
+                        <span class="text-muted">Subtotal ({{ cart_items|length }} items):</span>
+                        <span class="font-weight-bold" style="font-size: 1.1em;">{{ total|floatformat:0 }}/-</span>
+                    </div> -->
+                    <div class="flex-end">
+                        <form method="post" action="{% url 'submit_order' %}">
+    {% csrf_token %}
+    <a href="{% url 'cart_view' %}?clear=1" class="btn btn-outline-danger mr-2">Cancel Order</a>
+    <button type="submit" class="btn btn-primary">Submit Order</button>
+</form>
+                    </div>
+                </div>
+            {% else %}
+                <div class="p-4 text-center text-muted">Your cart is empty.</div>
+            {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
