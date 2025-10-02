@@ -43,4 +43,4 @@ VendorConnect offers a platform that will allow data visibility across the publi
 
 # Collaborators
 1. Peter Boshe
-2. 
+2. Obadia Yano
